@@ -1,0 +1,2 @@
+# Access logging is optional in this module; callers pass access_log_bucket.
+AVD-AWS-0089
