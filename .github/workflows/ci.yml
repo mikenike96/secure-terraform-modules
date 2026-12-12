@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-module:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modules/s3-secure-bucket
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      - name: Init (no backend)
+        run: terraform init -backend=false
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Unit tests
+        run: terraform test
+
+      - name: Security scan (Trivy), fails the build on any finding
+        run: |
+          docker run --rm -v "$PWD":/src:ro \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            config --exit-code 1 --ignorefile /src/.trivyignore /src
