@@ -11,9 +11,13 @@ permissions:
 jobs:
   terraform-module:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [s3-secure-bucket, iam-least-privilege-role]
     defaults:
       run:
-        working-directory: modules/s3-secure-bucket
+        working-directory: modules/${{ matrix.module }}
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -37,6 +41,8 @@ jobs:
 
       - name: Security scan (Trivy), fails the build on any finding
         run: |
+          IGNORE=""
+          if [ -f .trivyignore ]; then IGNORE="--ignorefile /src/.trivyignore"; fi
           docker run --rm -v "$PWD":/src:ro \
             aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
-            config --exit-code 1 --ignorefile /src/.trivyignore /src
+            config --exit-code 1 $IGNORE /src
