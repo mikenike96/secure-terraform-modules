@@ -42,7 +42,9 @@ jobs:
       - name: Security scan (Trivy), fails the build on any finding
         run: |
           IGNORE=""
+          VARS=""
           if [ -f .trivyignore ]; then IGNORE="--ignorefile /src/.trivyignore"; fi
+          if [ -f scan.example.tfvars ]; then VARS="--tf-vars /src/scan.example.tfvars"; fi
           docker run --rm -v "$PWD":/src:ro \
             aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
-            config --exit-code 1 $IGNORE /src
+            config --exit-code 1 $IGNORE $VARS /src
