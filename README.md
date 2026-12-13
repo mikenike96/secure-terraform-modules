@@ -44,6 +44,10 @@ module "bucket" {
 | `access_log_bucket` | Bucket that receives access logs; if `null`, logging is off | `null` |
 | `tags` | Tags applied to all resources | `{}` |
 
+### `iam-least-privilege-role`
+
+An IAM role with no wildcards, MFA on assumption and short sessions. See [modules/iam-least-privilege-role/README.md](modules/iam-least-privilege-role/README.md).
+
 ## Quality gate
 
 Every push and pull request runs the following checks (see `.github/workflows/ci.yml`):
